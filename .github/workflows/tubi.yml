@@ -1,0 +1,38 @@
+name: Update Tubi playlist
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"  # every 3 hours (UTC)
+  workflow_dispatch:        # adds a "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tubi-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Build playlist and guide
+        env:
+          EPG_LINK: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/tubi_epg.xml
+        run: python tubii4.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tubi_live.m3u tubi_epg.xml
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Tubi playlist and guide"
+          git push
