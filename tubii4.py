@@ -203,7 +203,7 @@ def write_xmltv(channels, epg_file):
     ET.ElementTree(tv).write(epg_file, encoding="utf-8", xml_declaration=True)
     return count
 
-def generate_tubi_m3u(output_file="tubi_live.m3u", epg_file="tubi_epg.xml.gz"):
+def generate_tubi_m3u(output_file="tubi_live.m3u", epg_file="tubi_epg.xml"):
     device_id = str(uuid.uuid4())  # random on every run, no account or token
     headers = {
         "User-Agent": USER_AGENT,
